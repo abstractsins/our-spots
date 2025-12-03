@@ -1,0 +1,11 @@
+.appBody {
+    display: flex;
+    border: 1px solid grey;
+    border: 1px solid transparent;
+    flex-direction: column;
+    justify-content: flex-start;
+    margin: 2rem;
+    padding: 2rem;
+    border-radius: 10px;
+    background-color: rgb(71, 104, 165);
+}

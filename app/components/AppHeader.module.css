@@ -1,0 +1,19 @@
+.headerContainer {
+    background-color: #2abb17a1;
+    padding: 1rem;
+    text-align: center;
+}
+
+.title {
+    font-size: 2rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    filter: drop-shadow(3px 3px 5px black)
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    font-style: italic;
+    color: lightgray;
+}
