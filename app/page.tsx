@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import styles from './page.module.css';
+import QuickAddPopup from './components/QuickAddPopup';
+import { useQuickAdd } from './context/QuickAddContext';
 
 export default function Home() {
 
+    const { showQuickAddPopup } = useQuickAdd();
     const [restaurantList, setRestaurantList] = useState<string>();
 
     const fetchRestaurantData = async () => {
@@ -25,9 +28,14 @@ export default function Home() {
     }, []);
 
     return (
-        <div className={styles.appBody}>
-            <h1>APP BODY</h1>
-            <pre>{restaurantList}</pre>
+        <div className={styles.body}>
+            <div className={styles.appBody}>
+
+                {showQuickAddPopup && <QuickAddPopup />}
+
+                <h1>APP BODY</h1>
+                <pre>{JSON.stringify(JSON.parse(restaurantList || '{}'), null, 2)}</pre>
+            </div>
         </div>
     );
 }

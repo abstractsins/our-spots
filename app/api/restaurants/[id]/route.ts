@@ -17,7 +17,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     console.log('Fetching restaurant with id:', id);
     
-    const restaurant = await prisma.restaurant.findUnique({ where: { id } });
+    const restaurant = await prisma.restaurant.findUnique({ 
+      where: { id },
+      include: { cuisine: true, neighborhood: true },
+    });
     console.log('Query result:', restaurant);
     
     if (!restaurant) {
@@ -45,23 +48,87 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: 'Restaurant not found' }, { status: 404 });
     }
 
+    // Handle cuisine array: create missing ones, then connect all
+    let cuisineConnections: { name: string }[] | undefined = undefined;
+    if (cuisine !== undefined && Array.isArray(cuisine)) {
+      // Create missing cuisines
+      const normalizedCuisines = cuisine.map((c: string) => c.toLowerCase());
+      for (const cuisineName of normalizedCuisines) {
+        await prisma.cuisine.upsert({
+          where: { name: cuisineName },
+          update: {},
+          create: { name: cuisineName },
+        });
+      }
+      // Now connect them
+      cuisineConnections = normalizedCuisines.map((name: string) => ({ name }));
+    }
+
+    // Handle neighborhood: create missing one, then connect
+    let neighborhoodConnections: { name: string }[] | undefined = undefined;
+    if (neighborhood !== undefined) {
+      if (neighborhood === null || neighborhood === '') {
+        neighborhoodConnections = []; // Explicitly clear neighborhoods
+      } else if (typeof neighborhood === 'string') {
+        const normalizedNeighborhood = neighborhood.toLowerCase();
+        await prisma.neighborhood.upsert({
+          where: { name: normalizedNeighborhood },
+          update: {},
+          create: { name: normalizedNeighborhood },
+        });
+        neighborhoodConnections = [{ name: normalizedNeighborhood }];
+      }
+    }
+
     // Update restaurant (all fields optional for PATCH-like behavior, but strict for PUT)
     const updatedRestaurant = await prisma.restaurant.update({
       where: { id },
       data: {
         ...(name !== undefined && { name }),
-        ...(cuisine !== undefined && { cuisine }),
-        ...(neighborhood !== undefined && { neighborhood }),
+        ...(cuisineConnections && {
+          cuisine: {
+            set: cuisineConnections,
+          },
+        }),
+        ...(neighborhoodConnections !== undefined && {
+          neighborhood: {
+            set: neighborhoodConnections,
+          },
+        }),
         ...(address !== undefined && { address }),
         ...(phone !== undefined && { phone }),
         ...(rating !== undefined && { rating }),
         ...(comments !== undefined && { comments }),
       },
+      include: { cuisine: true, neighborhood: true },
     });
 
     return NextResponse.json(updatedRestaurant);
   } catch (error) {
     console.error('Error updating restaurant:', error);
     return NextResponse.json({ error: 'Failed to update restaurant' }, { status: 500 });
+  }
+}
+
+// * -------------------- DELETE -------------------- //
+// Delete restaurant by ID
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    console.log('Deleting restaurant with id:', id);
+
+    // Check if restaurant exists
+    const existing = await prisma.restaurant.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Restaurant not found' }, { status: 404 });
+    }
+
+    // Delete the restaurant
+    const deletedRestaurant = await prisma.restaurant.delete({ where: { id } });
+    
+    return NextResponse.json({ message: 'Restaurant deleted successfully', deleted: deletedRestaurant });
+  } catch (error) {
+    console.error('Error deleting restaurant:', error);
+    return NextResponse.json({ error: 'Failed to delete restaurant' }, { status: 500 });
   }
 }

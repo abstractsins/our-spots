@@ -3,3 +3,7 @@
     color: rgba(255, 217, 0, 0.815);
     text-decoration: underline;
 }
+
+.quickLinkContainer:active {
+    color: rgba(255, 217, 0, 1);
+}

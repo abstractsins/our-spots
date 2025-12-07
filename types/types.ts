@@ -1,8 +1,7 @@
 export interface Restaurant {
-    // id is a string generated from other properties (optional when creating)
     id?: string;
     name: string;
-    cuisine: string[];
+    cuisine: Cuisine[];
     neighborhood?: string;
     address?: string;
     phone?: string;
@@ -10,8 +9,4 @@ export interface Restaurant {
     comments?: string[];
 }
 
-export interface QuickLink {
-    label: string;
-    onclick: () => void;
-    title?: string;
-}
+export type Cuisine = string;

@@ -1,0 +1,20 @@
+.closeButton {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+    color: #666;
+    transition: color 0.2s ease;
+}
+
+.closeButton:hover {
+    color: rgb(180, 104, 104);
+}
+
+.closeButton:active {
+    color: #333;
+}

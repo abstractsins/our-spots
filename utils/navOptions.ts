@@ -1,4 +1,4 @@
-import { QuickLink } from "@/types/types";
+import { QuickLink } from "@/types/typesUI";
 
 const quickAddRestaurant: QuickLink = {
     label: "Quick Add",

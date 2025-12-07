@@ -12,14 +12,26 @@ datasource db {
 // ************************ / 
 
 model Restaurant {
-  id           String   @id
-  name         String
-  cuisine      String[]
-  neighborhood String?
-  address      String?
-  phone        String?
-  rating       Float?
-  comments     String[] @default([])
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String        @id
+  name          String
+  cuisine       Cuisine[]
+  neighborhood  Neighborhood[]
+  address       String?
+  phone         String?
+  rating        Float?
+  comments      String[]      @default([])
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Cuisine {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  restaurants Restaurant[]
+}
+
+model Neighborhood {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  restaurants Restaurant[]
 }

@@ -15,7 +15,9 @@ if (!global.__prismaClient) global.__prismaClient = prisma;
 // Fetch all restaurants
 export async function GET() {
   try {
-    const restaurants = await prisma.restaurant.findMany();
+    const restaurants = await prisma.restaurant.findMany({
+      include: { cuisine: true, neighborhood: true },
+    });
     return NextResponse.json(restaurants);
   } catch (error) {
     console.error('Error fetching restaurants from DB:', error);
@@ -50,18 +52,45 @@ export async function POST(request: Request) {
       );
     }
 
+    // Create missing cuisines
+    const normalizedCuisines = cuisine.map((c: string) => c.toLowerCase());
+    for (const cuisineName of normalizedCuisines) {
+      await prisma.cuisine.upsert({
+        where: { name: cuisineName },
+        update: {},
+        create: { name: cuisineName },
+      });
+    }
+
+    // Create missing neighborhood if provided
+    let neighborhoodConnections: { name: string }[] = [];
+    if (neighborhood && typeof neighborhood === 'string') {
+      const normalizedNeighborhood = neighborhood.toLowerCase();
+      await prisma.neighborhood.upsert({
+        where: { name: normalizedNeighborhood },
+        update: {},
+        create: { name: normalizedNeighborhood },
+      });
+      neighborhoodConnections = [{ name: normalizedNeighborhood }];
+    }
+
     // Create new restaurant
     const newRestaurant = await prisma.restaurant.create({
       data: {
         id,
         name,
-        cuisine,
-        neighborhood: neighborhood || null,
+        cuisine: {
+          connect: normalizedCuisines.map((name: string) => ({ name })),
+        },
+        neighborhood: neighborhoodConnections.length > 0
+          ? { connect: neighborhoodConnections }
+          : undefined,
         address: address || null,
         phone: phone || null,
         rating: rating || null,
         comments: comments || [],
       },
+      include: { cuisine: true, neighborhood: true },
     });
 
     return NextResponse.json(newRestaurant, { status: 201 });
