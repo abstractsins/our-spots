@@ -3,10 +3,10 @@
 import QuickLink from './QuickLink';
 import styles from './Toolbar.module.css';
 import { quickLinks } from '@/utils/navOptions';
-import { useQuickAdd } from '@/app/context/QuickAddContext';
+import { useAppContext } from '@/app/context/AppContext';
 
 export default function Toolbar() {
-    const { setShowQuickAddPopup } = useQuickAdd();
+    const { setShowQuickAddPopup } = useAppContext();
 
     return (
         <nav className={styles.quickLinkContainer}>

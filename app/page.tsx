@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import styles from './page.module.css';
 import QuickAddPopup from './components/QuickAddPopup';
-import { useQuickAdd } from './context/QuickAddContext';
+import { useAppContext } from './context/AppContext';
 
 export default function Home() {
 
-    const { showQuickAddPopup } = useQuickAdd();
+    const { showQuickAddPopup } = useAppContext();
     const [restaurantList, setRestaurantList] = useState<string>();
 
     const fetchRestaurantData = async () => {

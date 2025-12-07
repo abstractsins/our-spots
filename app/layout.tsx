@@ -3,7 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AppHeader from "./components/AppHeader";
 import Toolbar from "./components/Toolbar";
-import { QuickAddProvider } from "./context/QuickAddContext";
+import { AppProvider } from "./context/AppContext";
+import ScreenGuard from "./components/ScreenGuard";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,11 +31,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <QuickAddProvider>
+          <AppProvider>
+          <ScreenGuard />
           <AppHeader />
           <Toolbar />
           {children}
-        </QuickAddProvider>
+          </AppProvider>
       </body>
     </html>
   );

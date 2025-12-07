@@ -14,8 +14,7 @@
     flex-direction: column;
     justify-content: flex-start;
     margin-top: 2rem;
-    min-width: 900px;
-    width: 60%;
+    width: clamp(900px, 70%, 1500px);
     padding: 2rem;
     border-radius: 10px;
 }
