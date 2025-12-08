@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if neighborhood already exists
+    // Check if neighborhood already exists (case-insensitive)
     const normalizedName = name.toLowerCase();
     const existing = await prisma.neighborhood.findUnique({ where: { name: normalizedName } });
     if (existing) {
@@ -47,10 +47,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create new neighborhood
+    // Create new neighborhood with displayName
     const newNeighborhood = await prisma.neighborhood.create({
       data: {
         name: normalizedName,
+        displayName: name,
       },
     });
 

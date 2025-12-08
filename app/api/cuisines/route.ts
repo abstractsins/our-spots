@@ -38,7 +38,8 @@ export async function POST(request: Request) {
     }
 
     // Check if cuisine already exists
-    const existing = await prisma.cuisine.findUnique({ where: { name: name.toLowerCase() } });
+    const normalizedName = name.toLowerCase();
+    const existing = await prisma.cuisine.findUnique({ where: { name: normalizedName } });
     if (existing) {
       return NextResponse.json(
         { error: `Cuisine "${name}" already exists` },
@@ -46,10 +47,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create new cuisine
+    // Create new cuisine with displayName
     const newCuisine = await prisma.cuisine.create({
       data: {
-        name: name.toLowerCase(),
+        name: normalizedName,
+        displayName: name,
       },
     });
 

@@ -60,7 +60,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: 'Neighborhood not found' }, { status: 404 });
     }
 
-    // Check if new name already exists (and it's not the same neighborhood)
+    // Check if new name already exists (case-insensitive, and it's not the same neighborhood)
     const normalizedName = name.toLowerCase();
     const nameExists = await prisma.neighborhood.findUnique({ where: { name: normalizedName } });
     if (nameExists && nameExists.id !== neighborhoodId) {
@@ -70,10 +70,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       );
     }
 
-    // Update neighborhood
+    // Update neighborhood with displayName
     const updatedNeighborhood = await prisma.neighborhood.update({
       where: { id: neighborhoodId },
-      data: { name: normalizedName },
+      data: { name: normalizedName, displayName: name },
     });
 
     return NextResponse.json(updatedNeighborhood);

@@ -27,11 +27,13 @@ model Restaurant {
 model Cuisine {
   id          Int          @id @default(autoincrement())
   name        String       @unique
+  displayName String
   restaurants Restaurant[]
 }
 
 model Neighborhood {
   id          Int          @id @default(autoincrement())
   name        String       @unique
+  displayName String
   restaurants Restaurant[]
 }

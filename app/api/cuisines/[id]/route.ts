@@ -61,7 +61,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     // Check if new name already exists (and it's not the same cuisine)
-    const nameExists = await prisma.cuisine.findUnique({ where: { name: name.toLowerCase() } });
+    const normalizedName = name.toLowerCase();
+    const nameExists = await prisma.cuisine.findUnique({ where: { name: normalizedName } });
     if (nameExists && nameExists.id !== cuisineId) {
       return NextResponse.json(
         { error: `Cuisine "${name}" already exists` },
@@ -69,10 +70,10 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       );
     }
 
-    // Update cuisine
+    // Update cuisine with displayName
     const updatedCuisine = await prisma.cuisine.update({
       where: { id: cuisineId },
-      data: { name: name.toLowerCase() },
+      data: { name: normalizedName, displayName: name },
     });
 
     return NextResponse.json(updatedCuisine);

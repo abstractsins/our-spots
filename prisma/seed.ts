@@ -24,7 +24,7 @@ interface RestaurantSeedData {
 const restaurantsData: RestaurantSeedData[] = [
   {
     name: 'Italian Express',
-    cuisine: ['italian', 'pizza', 'mexican'],
+    cuisine: ['Italian', 'Pizza', 'Mexican'],
     neighborhood: 'Fairmount',
     address: '123 Main St',
     phone: '215-555-0101',
@@ -33,7 +33,7 @@ const restaurantsData: RestaurantSeedData[] = [
   },
   {
     name: 'Korea Taqueria',
-    cuisine: ['fusion', 'korean', 'mexican'],
+    cuisine: ['Fusion', 'Korean', 'Mexican'],
     neighborhood: 'South Philly',
     address: '456 Oak Ave',
     phone: '215-555-0202',
@@ -42,7 +42,7 @@ const restaurantsData: RestaurantSeedData[] = [
   },
   {
     name: 'Fishtown Diner',
-    cuisine: ['diner', 'american'],
+    cuisine: ['Diner', 'American'],
     neighborhood: 'Fishtown',
     address: '789 Pine Rd',
     phone: '215-555-0303',
@@ -51,7 +51,7 @@ const restaurantsData: RestaurantSeedData[] = [
   },
   {
     name: 'The Kite and Key',
-    cuisine: ['gastropub', 'american'],
+    cuisine: ['Gastropub', 'American'],
     neighborhood: 'Franklintown',
     address: '2789 Callowhill St',
     phone: '215-555-0404',
@@ -60,7 +60,7 @@ const restaurantsData: RestaurantSeedData[] = [
   },
   {
     name: 'Pancakes By Suzie',
-    cuisine: ['breakfast', 'diner'],
+    cuisine: ['Breakfast', 'Diner'],
     neighborhood: 'Bella Vista',
     address: '904 Fitzwater St',
     phone: '215-555-0505',
@@ -69,7 +69,7 @@ const restaurantsData: RestaurantSeedData[] = [
   },
   {
     name: 'Pub & Kitchen',
-    cuisine: ['gastropub', 'american'],
+    cuisine: ['Gastropub', 'American'],
     neighborhood: 'Rittenhouse',
     address: '1922 Chestnut St',
     phone: '215-555-0606',
@@ -88,13 +88,15 @@ async function main() {
     new Set(restaurantsData.flatMap(r => r.cuisine))
   );
 
-  // Create or skip cuisines
+  // Upsert cuisines (create or skip)
   for (const cuisineName of uniqueCuisines) {
-    const existing = await prisma.cuisine.findUnique({ where: { name: cuisineName } } as any);
-    if (!existing) {
-      await prisma.cuisine.create({ data: { name: cuisineName } });
-      console.log(`Created cuisine: ${cuisineName}`);
-    }
+    const normalizedName = cuisineName.toLowerCase();
+    await prisma.cuisine.upsert({
+      where: { name: normalizedName },
+      update: { displayName: cuisineName },
+      create: { name: normalizedName, displayName: cuisineName },
+    });
+    console.log(`Created/verified cuisine: ${cuisineName}`);
   }
 
   // Get all unique neighborhood names from restaurant data
@@ -107,44 +109,55 @@ async function main() {
     const normalizedName = neighborhoodName.toLowerCase();
     await prisma.neighborhood.upsert({
       where: { name: normalizedName },
-      update: {},
-      create: { name: normalizedName },
+      update: { displayName: neighborhoodName },
+      create: { name: normalizedName, displayName: neighborhoodName },
     });
-    console.log(`Created/verified neighborhood: ${normalizedName}`);
+    console.log(`Created/verified neighborhood: ${neighborhoodName}`);
   }
 
   // Create or skip restaurants with cuisine and neighborhood connections
-  for (const r of restaurantsData) {
-    const id = createIdFromRestaurant({ name: r.name, cuisine: r.cuisine, neighborhood: r.neighborhood, address: r.address });
+  for (const restaurantData of restaurantsData) {
+    const id = createIdFromRestaurant({
+      name: restaurantData.name,
+      cuisine: restaurantData.cuisine,
+      neighborhood: restaurantData.neighborhood,
+      address: restaurantData.address
+    });
+
     const existing = await prisma.restaurant.findUnique({ where: { id } } as any);
     if (existing) {
-      console.log(`Skipping existing: ${r.name} (${id})`);
+      console.log(`Skipping existing: ${restaurantData.name} (${id})`);
       continue;
     }
 
-    // Build neighborhood connection array
-    const neighborhoodConnections = r.neighborhood 
-      ? [{ name: r.neighborhood.toLowerCase() }]
+    // Build cuisine connections (lowercase for lookup)
+    const cuisineConnections = restaurantData.cuisine.map(cuisineName => ({
+      name: cuisineName.toLowerCase()
+    }));
+
+    // Build neighborhood connections (lowercase for lookup)
+    const neighborhoodConnections = restaurantData.neighborhood
+      ? [{ name: restaurantData.neighborhood.toLowerCase() }]
       : [];
 
     await prisma.restaurant.create({
       data: {
         id,
-        name: r.name,
+        name: restaurantData.name,
         cuisine: {
-          connect: r.cuisine.map(name => ({ name })),
+          connect: cuisineConnections,
         },
         neighborhood: neighborhoodConnections.length > 0
           ? { connect: neighborhoodConnections }
           : undefined,
-        address: r.address ?? null,
-        phone: r.phone ?? null,
-        rating: r.rating ?? null,
-        comments: r.comments ?? [],
+        address: restaurantData.address ?? null,
+        phone: restaurantData.phone ?? null,
+        rating: restaurantData.rating ?? null,
+        comments: restaurantData.comments ?? [],
       },
     });
 
-    console.log(`Created: ${r.name} (${id})`);
+    console.log(`Created: ${restaurantData.name} (${id})`);
   }
 
   console.log('Seeding complete.');

@@ -54,11 +54,11 @@ export async function POST(request: Request) {
 
     // Create missing cuisines
     const normalizedCuisines = cuisine.map((c: string) => c.toLowerCase());
-    for (const cuisineName of normalizedCuisines) {
+    for (let i = 0; i < normalizedCuisines.length; i++) {
       await prisma.cuisine.upsert({
-        where: { name: cuisineName },
-        update: {},
-        create: { name: cuisineName },
+        where: { name: normalizedCuisines[i] },
+        update: { displayName: cuisine[i] },
+        create: { name: normalizedCuisines[i], displayName: cuisine[i] },
       });
     }
 
@@ -68,8 +68,8 @@ export async function POST(request: Request) {
       const normalizedNeighborhood = neighborhood.toLowerCase();
       await prisma.neighborhood.upsert({
         where: { name: normalizedNeighborhood },
-        update: {},
-        create: { name: normalizedNeighborhood },
+        update: { displayName: neighborhood },
+        create: { name: normalizedNeighborhood, displayName: neighborhood },
       });
       neighborhoodConnections = [{ name: normalizedNeighborhood }];
     }
