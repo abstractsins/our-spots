@@ -3,11 +3,15 @@
 
 import { PrismaClient } from '@prisma/client';
 import { createIdFromRestaurant } from '../utils/restaurantUtils';
+import { Pool } from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-// The generated Prisma client may have complex typings in this environment; cast to `any` for the seed script.
-// The generated PrismaClient constructor requires a config argument in this setup, so cast the class to `any`
-// and instantiate to avoid type errors in the seed script.
-const prisma: any = new (PrismaClient as any)({});
+// Create PostgreSQL connection pool
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const adapter = new PrismaPg(pool);
+
+// Initialize Prisma Client with adapter for Prisma v7
+const prisma: any = new (PrismaClient as any)({ adapter });
 
 //* ===== RESTAURANTS WITH CUISINES =========================== //
 

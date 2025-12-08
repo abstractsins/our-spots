@@ -1,13 +1,21 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { Pool } from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
 
 // Use a cached global PrismaClient to avoid exhausting connections in dev/hot-reload
 declare global {
   // eslint-disable-next-line no-var
   var __prismaClient: any;
+  // eslint-disable-next-line no-var
+  var __pgPool: Pool | undefined;
 }
 
-const prisma: any = global.__prismaClient ?? new (PrismaClient as any)({});
+if (!global.__pgPool) {
+  global.__pgPool = new Pool({ connectionString: process.env.DATABASE_URL });
+}
+const adapter = new PrismaPg(global.__pgPool);
+const prisma: any = global.__prismaClient ?? new (PrismaClient as any)({ adapter });
 if (!global.__prismaClient) global.__prismaClient = prisma;
 
 // * -------------------- GET -------------------- //
